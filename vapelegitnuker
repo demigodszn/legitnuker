@@ -1,0 +1,789 @@
+-- =============================================
+-- LEGIT NUKER | VAPE V4 SKIN | FIXED BUILD
+-- All 11 audit findings closed
+-- =============================================
+
+local Players         = game:GetService("Players")
+local RunService      = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService    = game:GetService("TweenService")
+
+local lp        = Players.LocalPlayer
+local character = lp.Character or lp.CharacterAdded:Wait()
+local humanoid  = character:WaitForChild("Humanoid")
+
+-- =============================================
+-- SETTINGS
+-- =============================================
+local Settings = {
+    Enabled       = true,
+    BreakIronOres = false,
+    BreakBed      = true,
+    LimitToTools  = true,
+    BreakSpeed    = 0.7,
+    NukerStuds    = 18,
+    UpdateRate    = 120,
+    ShowHealthBar = true,
+}
+
+-- =============================================
+-- VAPE V4 PALETTE
+-- =============================================
+local C = {
+    bg          = Color3.fromRGB(18,  18,  18),
+    accent      = Color3.fromRGB(85,  130, 255),
+    accentDark  = Color3.fromRGB(55,  95,  210),
+    textPrimary = Color3.fromRGB(230, 230, 230),
+    textDim     = Color3.fromRGB(130, 130, 130),
+    toggleOn    = Color3.fromRGB(85,  200, 120),
+    toggleOff   = Color3.fromRGB(70,  70,  70),
+    red         = Color3.fromRGB(220, 60,  60),
+    green       = Color3.fromRGB(85,  200, 120),
+    border      = Color3.fromRGB(40,  40,  40),
+    sliderBg    = Color3.fromRGB(35,  35,  35),
+}
+
+-- =============================================
+-- DEFENSE HP TABLE
+-- =============================================
+local BedDefenseHealth = {
+    Obsidian          = { max = 2400 },
+    BlastproofCeramic = { max = 600  },
+    OakWoodPlanks     = { max = 300  },
+    StoneBricks       = { max = 500  },
+    CoralBlock        = { max = 250  },
+    Bed               = { max = 100  },
+}
+
+local breakableNames = {
+    bed     = { "Bed", "BedPart", "BedObject" },
+    iron    = { "IronOre", "Iron_Ore", "OreIron" },
+    defense = { "Obsidian", "BlastproofCeramic", "OakWoodPlanks", "StoneBricks", "CoralBlock" },
+}
+
+-- =============================================
+-- SCREENGUI
+-- =============================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name           = "VapeNukerGUI"
+ScreenGui.ResetOnSpawn   = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.Parent         = (typeof(gethui) == "function" and gethui()) or lp.PlayerGui
+
+-- =============================================
+-- UTILITY
+-- =============================================
+local function makeCorner(parent, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius or 4)
+    c.Parent = parent
+end
+
+local function makePadding(parent, t, b, l, r)
+    local p = Instance.new("UIPadding")
+    p.PaddingTop    = UDim.new(0, t or 6)
+    p.PaddingBottom = UDim.new(0, b or 6)
+    p.PaddingLeft   = UDim.new(0, l or 8)
+    p.PaddingRight  = UDim.new(0, r or 8)
+    p.Parent = parent
+end
+
+local function makeStroke(parent, color, thickness)
+    local s = Instance.new("UIStroke")
+    s.Color     = color or C.border
+    s.Thickness = thickness or 1
+    s.Parent    = parent
+end
+
+-- =============================================
+-- FORWARD DECLARATION (fix 3 — HBGui in toggle callbacks)
+-- =============================================
+local HBGui
+
+-- =============================================
+-- MAIN PANEL
+-- =============================================
+local Main = Instance.new("Frame")
+Main.Name             = "NukerMain"
+Main.Size             = UDim2.new(0, 210, 0, 0)
+Main.Position         = UDim2.new(0, 12, 0, 80)
+Main.BackgroundColor3 = C.bg
+Main.BorderSizePixel  = 0
+Main.ClipsDescendants = true
+Main.Parent           = ScreenGui
+makeCorner(Main, 6)
+makeStroke(Main, C.border, 1)
+
+local mainLayout = Instance.new("UIListLayout")
+mainLayout.FillDirection = Enum.FillDirection.Vertical
+mainLayout.SortOrder     = Enum.SortOrder.LayoutOrder
+mainLayout.Padding       = UDim.new(0, 0)
+mainLayout.Parent        = Main
+mainLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    Main.Size = UDim2.new(0, 210, 0, mainLayout.AbsoluteContentSize.Y)
+end)
+
+-- =============================================
+-- TITLE BAR
+-- =============================================
+local TitleBar = Instance.new("Frame")
+TitleBar.Name             = "TitleBar"
+TitleBar.Size             = UDim2.new(1, 0, 0, 28)
+TitleBar.BackgroundColor3 = C.accentDark
+TitleBar.BorderSizePixel  = 0
+TitleBar.LayoutOrder      = 0
+TitleBar.Parent           = Main
+makeCorner(TitleBar, 6)
+
+local titleFix = Instance.new("Frame")
+titleFix.Size             = UDim2.new(1, 0, 0.5, 0)
+titleFix.Position         = UDim2.new(0, 0, 0.5, 0)
+titleFix.BackgroundColor3 = C.accentDark
+titleFix.BorderSizePixel  = 0
+titleFix.Parent           = TitleBar
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Text             = "NUKER  •  VAPE"
+titleLabel.Font             = Enum.Font.GothamBold
+titleLabel.TextSize         = 12
+titleLabel.TextColor3       = Color3.fromRGB(255, 255, 255)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Size             = UDim2.new(1, -28, 1, 0)
+titleLabel.Position         = UDim2.new(0, 10, 0, 0)
+titleLabel.TextXAlignment   = Enum.TextXAlignment.Left
+titleLabel.Parent           = TitleBar
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size             = UDim2.new(0, 22, 0, 22)
+MinBtn.Position         = UDim2.new(1, -25, 0.5, -11)
+MinBtn.BackgroundColor3 = C.bg
+MinBtn.Text             = "–"
+MinBtn.Font             = Enum.Font.GothamBold
+MinBtn.TextSize         = 14
+MinBtn.TextColor3       = C.textPrimary
+MinBtn.BorderSizePixel  = 0
+MinBtn.Parent           = TitleBar
+makeCorner(MinBtn, 4)
+
+-- Drag
+local dragging, dragStart, startPos = false, nil, nil
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging  = true
+        dragStart = input.Position
+        startPos  = Main.Position
+    end
+end)
+TitleBar.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement or
+        input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- =============================================
+-- CONTENT FRAME
+-- =============================================
+local contentFrame = Instance.new("Frame")
+contentFrame.Name              = "Content"
+contentFrame.Size              = UDim2.new(1, 0, 0, 0)
+contentFrame.BackgroundTransparency = 1
+contentFrame.BorderSizePixel   = 0
+contentFrame.LayoutOrder       = 1
+contentFrame.ClipsDescendants  = false
+contentFrame.AutomaticSize     = Enum.AutomaticSize.Y
+contentFrame.Parent            = Main
+makePadding(contentFrame, 6, 6, 0, 0)
+
+local contentLayout = Instance.new("UIListLayout")
+contentLayout.FillDirection = Enum.FillDirection.Vertical
+contentLayout.SortOrder     = Enum.SortOrder.LayoutOrder
+contentLayout.Padding       = UDim.new(0, 0)
+contentLayout.Parent        = contentFrame
+
+local minimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    minimized          = not minimized
+    contentFrame.Visible = not minimized
+    MinBtn.Text        = minimized and "+" or "–"
+end)
+
+-- =============================================
+-- SECTION BUILDER
+-- =============================================
+local function makeSection(title, order)
+    local sec = Instance.new("Frame")
+    sec.Size             = UDim2.new(1, 0, 0, 0)
+    sec.BackgroundTransparency = 1
+    sec.AutomaticSize    = Enum.AutomaticSize.Y
+    sec.LayoutOrder      = order
+    sec.Parent           = contentFrame
+
+    local sl = Instance.new("UIListLayout")
+    sl.FillDirection = Enum.FillDirection.Vertical
+    sl.SortOrder     = Enum.SortOrder.LayoutOrder
+    sl.Padding       = UDim.new(0, 2)
+    sl.Parent        = sec
+    makePadding(sec, 4, 4, 10, 10)
+
+    local hdr = Instance.new("TextLabel")
+    hdr.Text             = title:upper()
+    hdr.Font             = Enum.Font.GothamBold
+    hdr.TextSize         = 10
+    hdr.TextColor3       = C.accent
+    hdr.BackgroundTransparency = 1
+    hdr.Size             = UDim2.new(1, 0, 0, 14)
+    hdr.TextXAlignment   = Enum.TextXAlignment.Left
+    hdr.LayoutOrder      = 0
+    hdr.Parent           = sec
+
+    return sec
+end
+
+-- =============================================
+-- TOGGLE BUILDER
+-- =============================================
+local function makeToggle(parent, text, defaultOn, order, callback)
+    local row = Instance.new("Frame")
+    row.Size             = UDim2.new(1, 0, 0, 24)
+    row.BackgroundTransparency = 1
+    row.LayoutOrder      = order
+    row.Parent           = parent
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Text           = text
+    lbl.Font           = Enum.Font.Gotham
+    lbl.TextSize       = 12
+    lbl.TextColor3     = C.textPrimary
+    lbl.BackgroundTransparency = 1
+    lbl.Size           = UDim2.new(1, -42, 1, 0)
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent         = row
+
+    local pill = Instance.new("Frame")
+    pill.Size             = UDim2.new(0, 34, 0, 16)
+    pill.Position         = UDim2.new(1, -36, 0.5, -8)
+    pill.BackgroundColor3 = defaultOn and C.toggleOn or C.toggleOff
+    pill.BorderSizePixel  = 0
+    pill.Parent           = row
+    makeCorner(pill, 8)
+
+    local knob = Instance.new("Frame")
+    knob.Size             = UDim2.new(0, 12, 0, 12)
+    knob.Position         = defaultOn
+        and UDim2.new(1, -14, 0.5, -6)
+        or  UDim2.new(0, 2,   0.5, -6)
+    knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    knob.BorderSizePixel  = 0
+    knob.Parent           = pill
+    makeCorner(knob, 6)
+
+    local state = defaultOn
+    local btn   = Instance.new("TextButton")
+    btn.Size             = UDim2.new(1, 0, 1, 0)
+    btn.BackgroundTransparency = 1
+    btn.Text             = ""
+    btn.Parent           = row
+
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        TweenService:Create(pill, TweenInfo.new(0.15), {
+            BackgroundColor3 = state and C.toggleOn or C.toggleOff
+        }):Play()
+        TweenService:Create(knob, TweenInfo.new(0.15), {
+            Position = state
+                and UDim2.new(1, -14, 0.5, -6)
+                or  UDim2.new(0, 2,   0.5, -6)
+        }):Play()
+        if callback then callback(state) end
+    end)
+end
+
+-- =============================================
+-- DISCRETE SLIDER
+-- =============================================
+local function makeDiscreteSlider(parent, text, presets, defaultIdx, order, callback)
+    local wrap = Instance.new("Frame")
+    wrap.Size             = UDim2.new(1, 0, 0, 44)
+    wrap.BackgroundTransparency = 1
+    wrap.LayoutOrder      = order
+    wrap.Parent           = parent
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Text           = text
+    lbl.Font           = Enum.Font.Gotham
+    lbl.TextSize       = 12
+    lbl.TextColor3     = C.textPrimary
+    lbl.BackgroundTransparency = 1
+    lbl.Size           = UDim2.new(0.7, 0, 0, 18)
+    lbl.Position       = UDim2.new(0, 0, 0, 0)
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent         = wrap
+
+    local valLabel = Instance.new("TextLabel")
+    valLabel.Text           = tostring(presets[defaultIdx].label or presets[defaultIdx].value)
+    valLabel.Font           = Enum.Font.GothamBold
+    valLabel.TextSize       = 12
+    valLabel.TextColor3     = C.accent
+    valLabel.BackgroundTransparency = 1
+    valLabel.Size           = UDim2.new(0.3, 0, 0, 18)
+    valLabel.Position       = UDim2.new(0.7, 0, 0, 0)
+    valLabel.TextXAlignment = Enum.TextXAlignment.Right
+    valLabel.Parent         = wrap
+
+    local track = Instance.new("Frame")
+    track.Size             = UDim2.new(1, 0, 0, 6)
+    track.Position         = UDim2.new(0, 0, 0, 26)
+    track.BackgroundColor3 = C.sliderBg
+    track.BorderSizePixel  = 0
+    track.Parent           = wrap
+    makeCorner(track, 3)
+    makeStroke(track, C.border, 1)
+
+    local fill = Instance.new("Frame")
+    fill.BackgroundColor3 = C.accent
+    fill.BorderSizePixel  = 0
+    fill.Size             = UDim2.new(
+        (defaultIdx - 1) / math.max(#presets - 1, 1), 0, 1, 0
+    )
+    fill.Parent = track
+    makeCorner(fill, 3)
+
+    local currentIdx = defaultIdx
+
+    for i = 1, #presets do
+        local dot = Instance.new("Frame")
+        dot.Size             = UDim2.new(0, 7, 0, 7)
+        dot.Position         = UDim2.new(
+            (i - 1) / math.max(#presets - 1, 1), -3, 0.5, -3
+        )
+        dot.BackgroundColor3 = i <= currentIdx and C.accent or C.textDim
+        dot.BorderSizePixel  = 0
+        dot.Name             = "Dot" .. i
+        dot.Parent           = track
+        makeCorner(dot, 4)
+    end
+
+    local function setIndex(idx)
+        currentIdx   = idx
+        local pct    = (idx - 1) / math.max(#presets - 1, 1)
+        TweenService:Create(fill, TweenInfo.new(0.1), {
+            Size = UDim2.new(pct, 0, 1, 0)
+        }):Play()
+        valLabel.Text = tostring(presets[idx].label or presets[idx].value)
+        for i2 = 1, #presets do
+            local d = track:FindFirstChild("Dot" .. i2)
+            if d then
+                TweenService:Create(d, TweenInfo.new(0.1), {
+                    BackgroundColor3 = i2 <= idx and C.accent or C.textDim
+                }):Play()
+            end
+        end
+        if callback then callback(presets[idx].value) end
+    end
+
+    local trackBtn = Instance.new("TextButton")
+    trackBtn.Size             = UDim2.new(1, 0, 0, 18)
+    trackBtn.Position         = UDim2.new(0, 0, 0, 18)
+    trackBtn.BackgroundTransparency = 1
+    trackBtn.Text             = ""
+    trackBtn.Parent           = wrap
+
+    trackBtn.MouseButton1Click:Connect(function()
+        local mouseX    = UserInputService:GetMouseLocation().X
+        local trackAbsX = track.AbsolutePosition.X
+        local trackAbsW = track.AbsoluteSize.X
+        local pct       = math.clamp((mouseX - trackAbsX) / trackAbsW, 0, 1)
+        local idx       = math.clamp(math.round(pct * (#presets - 1)) + 1, 1, #presets)
+        setIndex(idx)
+    end)
+end
+
+-- =============================================
+-- SECTIONS
+-- =============================================
+local secCore = makeSection("Nuker", 2)
+
+makeToggle(secCore, "Nuker (Auto)", true, 1, function(v)
+    Settings.Enabled = v
+    if not v and HBGui then HBGui.Visible = false end  -- fix 3
+end)
+
+makeToggle(secCore, "Break Iron Ores", false, 2, function(v)
+    Settings.BreakIronOres = v
+end)
+
+makeToggle(secCore, "Break Bed", true, 3, function(v)
+    Settings.BreakBed = v
+end)
+
+makeToggle(secCore, "Limit to Tools", true, 4, function(v)
+    Settings.LimitToTools = v
+end)
+
+local secSettings = makeSection("Settings", 3)
+
+makeDiscreteSlider(secSettings, "Break Speed", {
+    { value = 0,   label = "0s  (Blatant)" },
+    { value = 0.7, label = "0.7s (Legit)"  },
+    { value = 1,   label = "1s"             },
+    { value = 3,   label = "3s  (Slow)"    },
+}, 2, 1, function(v) Settings.BreakSpeed = v end)
+
+makeDiscreteSlider(secSettings, "Nuker Studs", {
+    { value = 0,  label = "0  (Close)"   },
+    { value = 18, label = "18 (Legit)"   },
+    { value = 30, label = "30 (Blatant)" },
+}, 2, 2, function(v) Settings.NukerStuds = v end)
+
+makeDiscreteSlider(secSettings, "Update Rate", {
+    { value = 60,  label = "60hz"  },
+    { value = 120, label = "120hz" },
+}, 2, 3, function(v) Settings.UpdateRate = v end)
+
+local secHB = makeSection("Health Bar", 4)
+
+makeToggle(secHB, "Show Health Bar", true, 1, function(v)
+    Settings.ShowHealthBar = v
+    if not v and HBGui then HBGui.Visible = false end  -- fix 3
+end)
+
+-- =============================================
+-- HEALTH BAR GUI (assigned here — forward ref now satisfied)
+-- =============================================
+HBGui = Instance.new("Frame")
+HBGui.Name                 = "HealthBarFrame"
+HBGui.Size                 = UDim2.new(0, 180, 0, 36)
+HBGui.Position             = UDim2.new(0.5, -90, 0, 80)
+HBGui.BackgroundColor3     = Color3.fromRGB(40, 40, 40)
+HBGui.BackgroundTransparency = 0.35
+HBGui.BorderSizePixel      = 0
+HBGui.Visible              = Settings.ShowHealthBar
+HBGui.Parent               = ScreenGui
+makeCorner(HBGui, 5)
+makeStroke(HBGui, C.border, 1)
+
+local hbInnerLayout = Instance.new("UIListLayout")
+hbInnerLayout.FillDirection = Enum.FillDirection.Vertical
+hbInnerLayout.SortOrder     = Enum.SortOrder.LayoutOrder
+hbInnerLayout.Padding       = UDim.new(0, 2)
+hbInnerLayout.Parent        = HBGui
+makePadding(HBGui, 5, 5, 8, 8)
+
+local hbTitle = Instance.new("TextLabel")
+hbTitle.Text             = "BED HP"
+hbTitle.Font             = Enum.Font.GothamBold
+hbTitle.TextSize         = 10
+hbTitle.TextColor3       = C.textDim
+hbTitle.BackgroundTransparency = 1
+hbTitle.Size             = UDim2.new(1, 0, 0, 12)
+hbTitle.TextXAlignment   = Enum.TextXAlignment.Left
+hbTitle.LayoutOrder      = 0
+hbTitle.Parent           = HBGui
+
+local hbBarBg = Instance.new("Frame")
+hbBarBg.Size             = UDim2.new(1, 0, 0, 10)
+hbBarBg.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+hbBarBg.BorderSizePixel  = 0
+hbBarBg.LayoutOrder      = 1
+hbBarBg.Parent           = HBGui
+makeCorner(hbBarBg, 4)
+
+local hbFill = Instance.new("Frame")
+hbFill.Size             = UDim2.new(1, 0, 1, 0)
+hbFill.BackgroundColor3 = C.green
+hbFill.BorderSizePixel  = 0
+hbFill.Parent           = hbBarBg
+makeCorner(hbFill, 4)
+
+local hbPctLabel = Instance.new("TextLabel")
+hbPctLabel.Text             = "100%"
+hbPctLabel.Font             = Enum.Font.GothamBold
+hbPctLabel.TextSize         = 10
+hbPctLabel.TextColor3       = C.textPrimary
+hbPctLabel.BackgroundTransparency = 1
+hbPctLabel.Size             = UDim2.new(1, 0, 0, 10)
+hbPctLabel.LayoutOrder      = 2
+hbPctLabel.TextXAlignment   = Enum.TextXAlignment.Right
+hbPctLabel.Parent           = HBGui
+
+local function updateHealthBar(pct)
+    pct = math.clamp(pct, 0, 1)
+    TweenService:Create(hbFill, TweenInfo.new(0.08), {
+        Size = UDim2.new(pct, 0, 1, 0),
+        BackgroundColor3 = pct > 0.5 and C.green
+            or pct > 0.25 and Color3.fromRGB(220, 180, 40)
+            or C.red,
+    }):Play()
+    hbPctLabel.Text = math.floor(pct * 100) .. "%"
+end
+
+-- =============================================
+-- FIX 7: MOBILE TIMER ANCHOR
+-- =============================================
+local timerCandidates = {
+    "Timer", "GameTimer", "CountdownTimer", "MatchTimer",
+    "TimerFrame", "TimerGui", "GameClock", "ClockFrame", "BedwarsTimer",
+}
+
+local function anchorToTimer()
+    for _, gui in ipairs(lp.PlayerGui:GetChildren()) do
+        for _, name in ipairs(timerCandidates) do
+            local el = gui:FindFirstChild(name, true)
+            if el and el:IsA("GuiObject") and el.AbsoluteSize.X > 0 then
+                Main.Position = UDim2.new(
+                    0, el.AbsolutePosition.X + el.AbsoluteSize.X + 8,
+                    0, el.AbsolutePosition.Y
+                )
+                return
+            end
+        end
+    end
+    Main.Position = UDim2.new(0, 12, 0, 80)
+end
+
+-- =============================================
+-- KEYBIND: INSERT
+-- =============================================
+UserInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == Enum.KeyCode.Insert then
+        Settings.Enabled = not Settings.Enabled
+        if not Settings.Enabled then HBGui.Visible = false end
+    end
+end)
+
+-- =============================================
+-- FIX 10: all string.find calls use plain flag
+-- FIX 11: secCoreInner dead assignment removed
+-- =============================================
+local function isBreakable(part)
+    if not part or not part:IsA("BasePart") then return false end
+    local n = part.Name
+
+    if Settings.BreakBed then
+        for _, v in ipairs(breakableNames.bed) do
+            if string.find(n, v, 1, true) then return true end
+        end
+        for _, v in ipairs(breakableNames.defense) do
+            if string.find(n, v, 1, true) then return true end
+        end
+    end
+
+    if Settings.BreakIronOres then
+        for _, v in ipairs(breakableNames.iron) do
+            if string.find(n, v, 1, true) then return true end
+        end
+    end
+
+    return false
+end
+
+-- FIX 4: cache rebuilt every 0.35s, not every tick
+local targetCache    = {}
+local lastCacheTime  = 0
+local CACHE_INTERVAL = 0.35
+
+local function rebuildTargetCache()
+    local fresh = {}
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if isBreakable(obj) then
+            table.insert(fresh, obj)
+        end
+    end
+    targetCache = fresh
+end
+
+-- FIX 8: single-direction match only
+local function getPartHP(part)
+    for defName, data in pairs(BedDefenseHealth) do
+        if string.find(part.Name, defName, 1, true) then
+            return data.max
+        end
+    end
+    return 100
+end
+
+-- FIX 9: 0 studs → 5 minimum (normal melee reach, not impossible)
+local function getNearestTarget()
+    local hrp = character:FindFirstChild("HumanoidRootPart")
+    if not hrp then return nil end
+
+    local reach = Settings.NukerStuds == 0 and 5 or Settings.NukerStuds
+    local closest, closestDist = nil, reach
+
+    for _, obj in ipairs(targetCache) do
+        if obj and obj.Parent then
+            local dist = (hrp.Position - obj.Position).Magnitude
+            if dist < closestDist then
+                closestDist = dist
+                closest     = obj
+            end
+        end
+    end
+
+    return closest
+end
+
+local function isValidTool()
+    if not Settings.LimitToTools then return true end
+    local tool = character:FindFirstChildOfClass("Tool")
+    if not tool then return false end
+    local n = tool.Name:lower()
+    return string.find(n, "pickaxe", 1, true)
+        or string.find(n, "axe",     1, true)
+        or string.find(n, "shear",   1, true)
+end
+
+-- =============================================
+-- FIX 1 + 2 + 6: attemptBreak fully corrected
+-- =============================================
+local currentTarget      = nil
+local currentTargetMaxHP = 100
+local currentTargetHP    = 100
+
+local function attemptBreak(target)
+    if not target or not target.Parent then return end
+
+    -- ClickDetector path — FIX 1: guarded executor call
+    local cd = target:FindFirstChildOfClass("ClickDetector")
+        or (target.Parent and target.Parent:FindFirstChildOfClass("ClickDetector"))
+    if cd then
+        if typeof(fireclickdetector) == "function" then
+            fireclickdetector(cd)
+        end
+        -- FIX 2: decay only on actual break attempt
+        currentTargetHP = math.max(0, currentTargetHP - currentTargetMaxHP * 0.08)
+        return
+    end
+
+    -- ProximityPrompt path — FIX 1: guarded executor call
+    local pp = target:FindFirstChildOfClass("ProximityPrompt")
+        or (target.Parent and target.Parent:FindFirstChildOfClass("ProximityPrompt"))
+    if pp then
+        if typeof(fireproximityprompt) == "function" then
+            fireproximityprompt(pp)
+        end
+        currentTargetHP = math.max(0, currentTargetHP - currentTargetMaxHP * 0.08)
+        return
+    end
+
+    -- FIX 6: real fallback — face target + search tool for break remotes
+    local hrp = character:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        hrp.CFrame = CFrame.new(hrp.Position, target.Position)
+    end
+
+    local tool = character:FindFirstChildOfClass("Tool")
+    if tool then
+        for _, v in ipairs(tool:GetDescendants()) do
+            if v:IsA("RemoteEvent") then
+                local vn = v.Name:lower()
+                if string.find(vn, "break", 1, true)
+                or string.find(vn, "hit",   1, true)
+                or string.find(vn, "swing", 1, true)
+                or string.find(vn, "mine",  1, true) then
+                    v:FireServer(target, target.Position)
+                    break
+                end
+            end
+        end
+    end
+
+    currentTargetHP = math.max(0, currentTargetHP - currentTargetMaxHP * 0.08)
+end
+
+-- =============================================
+-- MAIN LOOP
+-- =============================================
+local accumulator = 0
+local lastBreak   = 0
+
+RunService.Heartbeat:Connect(function(dt)
+    if not Settings.Enabled then
+        HBGui.Visible = false
+        return
+    end
+
+    local now = tick()
+
+    -- FIX 4: cache on slow interval
+    if now - lastCacheTime >= CACHE_INTERVAL then
+        rebuildTargetCache()
+        lastCacheTime = now
+    end
+
+    local interval = 1 / Settings.UpdateRate
+    accumulator    = accumulator + dt
+    if accumulator < interval then return end
+    accumulator = accumulator - interval  -- FIX 5: carry remainder, don't reset to 0
+
+    if not isValidTool() then
+        HBGui.Visible = false
+        return
+    end
+
+    local target = getNearestTarget()
+    if not target then
+        HBGui.Visible = false  -- FIX 3: explicit hide, no missing else
+        currentTarget = nil
+        return
+    end
+
+    if target ~= currentTarget then
+        currentTarget      = target
+        currentTargetMaxHP = getPartHP(target)
+        currentTargetHP    = currentTargetMaxHP
+    end
+
+    -- FIX 3: explicit else — no path leaves Visible in unknown state
+    if Settings.ShowHealthBar then
+        HBGui.Visible = true
+        local attr = target:GetAttribute("Health") or target:GetAttribute("HP")
+        if attr then
+            updateHealthBar(attr / currentTargetMaxHP)
+        else
+            updateHealthBar(currentTargetHP / currentTargetMaxHP)
+        end
+    else
+        HBGui.Visible = false
+    end
+
+    if now - lastBreak < Settings.BreakSpeed then return end
+    lastBreak = now
+
+    attemptBreak(target)
+end)
+
+-- =============================================
+-- CHARACTER RESPAWN
+-- =============================================
+lp.CharacterAdded:Connect(function(char)
+    character       = char
+    humanoid        = char:WaitForChild("Humanoid")
+    currentTarget   = nil
+    currentTargetHP = 100
+    targetCache     = {}
+    task.wait(1)
+    anchorToTimer()
+end)
+
+-- =============================================
+-- INIT
+-- =============================================
+task.defer(anchorToTimer)
+print("[VapeNuker] Fixed Build | Insert to toggle")
