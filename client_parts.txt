@@ -1,0 +1,9 @@
+pack core client_1.zip
+pack core client_2.zip
+pack core client_3.zip
+pack core client_4.zip
+pack core client_5.zip
+pack core client_6.zip
+pack core client_7.zip
+pack core client_8.zip
+join core profiles/packages.json 4 4169533

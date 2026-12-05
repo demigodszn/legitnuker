@@ -1,0 +1,101 @@
+SpectralWare 3.20.2 : every module, by game
+============================================================
+
+LOADS      the module file is in this build and loads.
+REMOVED    the module cannot load in this build, so it is not in the build and not in the game's module list.
+           "server only": the original client never kept these on disk, it fetched them from a server each time it
+           started, and that server is gone. "file missing": listed but with no file. To bring one back, put its
+           file at the path shown and add the line to that game's files.txt.
+
+THE ONES YOU ASKED ABOUT
+------------------------
+  RankSpoof          removed, Bedwars Lobby  (was spectralware/games/6872265039/Render/RankSpoof.lua)
+  LeaderboardSpoof   removed, Bedwars Lobby  (was spectralware/games/6872265039/Render/LeaderboardSpoof.lua)
+  AntiDeath          removed, Bedwars Match, In Game  (was spectralware/games/6872274481/Blatant/AntiDeath.lua)
+  AutoDodge          removed, Bedwars Match, In Game  (was spectralware/games/6872274481/Blatant/AutoDodge.lua)
+  AutoWin            removed, Bedwars Match, In Game  (was spectralware/games/6872274481/Utility/AutoWin.lua)
+  AutoWin            removed, Game 71480482338212  (was spectralware/games/71480482338212/Utility/AutoWin.lua)
+  AutoWin            removed, Game 8768229691  (was spectralware/games/8768229691/Utility/AutoWin.lua)
+  LagbackAura        removed, Bedwars Match, In Game  (was spectralware/games/6872274481/Utility/LagbackAura.lua)
+  AutoHalloween      removed, Bedwars Match, In Game  (was spectralware/games/6872274481/Utility/AutoHalloween.lua)
+  LegitAutoWin       removed, Bedwars Match, In Game  (was spectralware/games/6872274481/Utility/LegitAutoWin.lua)
+  BalloonDisabler    removed, Bedwars Match, In Game  (was spectralware/games/6872274481/Blatant/BalloonDisabler.lua)
+  (the 16 lobby spoof modules, all removed: ArmorTrimSpoof, BadgeSpoof, BattlePassSpoof, CurrencySpoof, KitSpoof, LeaderboardSpoof, LevelSpoof, LockerSpoof, MatchHistorySpoof, ProfileSpoof, QuestSpoof, RankSpoof, StatsSpoof, TitleSpoof, WinsSpoof, WinstreakSpoof)
+
+BEDWARS LOBBY (place 6872265039)
+--------------------------------
+LOADS (11):
+  Combat: Sprint
+  Render: ClanTagSpoof, OGNameTags
+  Utility: AutoQueue, EmoteWheelEditor, LevelBypass, NameHider, RegionLock, SetEmote, ViewMatchHistory
+  World: NightmareEmote
+REMOVED (18):
+  Render: ArmorTrimSpoof, BadgeSpoof, BattlePassSpoof, CurrencySpoof, KitSpoof, LeaderboardSpoof, LevelSpoof, LockerSpoof, MatchHistorySpoof, ProfileSpoof, QuestSpoof, RankSpoof, StatsSpoof, TitleSpoof, WinsSpoof, WinstreakSpoof
+  Utility: AchievementClaimer, AutoGamble
+
+BEDWARS MATCH, IN GAME (place 6872274481)
+-----------------------------------------
+LOADS (232):
+  Blatant: AntiVoid, AutoBuildUp, AutoChargeProj, DamageBoost, Fly, GodMode, HitBoxes, KeepSprint, LongJump, NoFallDamage, NoSlowdown, PlayerAttach, ProjectileAimbot, ProjectileAura, ProjectileDodger, RecoveryTP, Speed, Spider, TPAura, TPDown
+  Combat: AimAssist, AutoClicker, BowAssist, Desync, HitregAdjuster, NoClickDelay, Reach, SilentAim, SilentAura, Sprint, TriggerBot, Velocity
+  Inventory: ArmorSwitch, AutoBank, AutoBuy, AutoChestSplit, AutoConsume, AutoFish, AutoHotbar, AutoSteal, AutoUpgrade, FastConsume, FastDrop
+  Kits: AutoAbaddon, AutoAdetunde, AutoAgni, AutoAngel, AutoArachne, AutoBeekeeper, AutoBlackMarket, AutoBountyHunter, AutoCaitlyn, AutoCard, AutoCat, AutoCogsworth, AutoConqueror, AutoCrocowolf, AutoCyber, AutoDinoTamer, AutoDragonSword, AutoDrill, AutoElder, AutoEldric, AutoElektra, AutoEmber, AutoEvelynn, AutoFlora, AutoFortify, AutoFreiya, AutoGingerbreadMan, AutoGompy, AutoGrove, AutoGunBlade, AutoHannah, AutoHatter, AutoHephaestus, AutoKaida, AutoKaliyah, AutoKit, AutoLani, AutoLasso, AutoLumen, AutoMarcel, AutoMarina, AutoMarrow, AutoMartin, AutoMelody, AutoMerchant, AutoMetal, AutoMiner, AutoMushroom, AutoNahila, AutoNazar, AutoNoelle, AutoNyx, AutoPickpocket, AutoPyro, AutoRagnar, AutoRamil, AutoSheepHerder, AutoShielderUlt, AutoSilas, AutoSkoll, AutoSmoke, AutoSophia, AutoStarCollector, AutoStyx, AutoTaliyah, AutoTrap, AutoUma, AutoVanessa, AutoVoidHunter, AutoVoidKnight, AutoWarden, AutoWarrior, AutoXurot, AutoYeti, AutoZeno, AutoZola, BeehiveESP, CannonAssist, CollectableESP, CropESP, CryptAura, DaveyAim, DeathAdderAimbot, FalconAura, FishermanSpy, GrimReaperAssist, HarvestAura, InfiniteSigrid, KitDisplay, KitESP, KitExtender, KitSpy, MissileTP, OwlAura, RavenAura, TerraAimbot, TritonClutch, VoidRegentAssist, VulcanAssist, WhimAura, YaminiTP, YuziCharge
+  Legit: ArmorTrims, BedAlarm, BedBreakEffect, BlurryTextures, ChatNameColor, ChatPosition, Clouds, ComboCounter, Crosshair, CustomKillFeed, CustomTags, DamageIndicator, DeviceSpoofer, FOV, FPSBoost, HitColor, HitFix, Interface, KillEffect, MP3Player, PotionStatus, QueueCardMods, ReachDisplay, SkinChanger, SoundChanger, StreamDisabler, TexturePack, Viewmodel, WinEffect
+  Render: BedDefense, BedESP, BedPlates, CrateESP, GeneratorESP, Health, InventoryESP, ItemESP, ItemPlates, NameTags, OreESP, OverlayEditor, PotESP, ProjectileTracers, StorageESP, TargetInfoInventory, TeamUpgrades, TrapESP
+  Utility: AntiEffect, AntiLasso, AntiSuffocate, AutoCollect, AutoEnchant, AutoHonor, AutoMatchDodge, AutoPearl, AutoPearlAggro, AutoPlay, AutoRelease, AutoReset, AutoShoot, AutoToxic, AutoVoidDrop, AutoVote, EmoteWheelEditor, KnockbackDelay, MemoryFixer, NameHider, PearlTP, PickupRange, RegionLock, Scaffold, SetEmote, ShopClicker, StaffDetector, TrapDisabler
+  World: ACMODView, AntiMagma, AutoCounter, AutoSuffocate, AutoTool, BedAssist, BedProtector, BlockIn, FastPlace, MineThrough, NightmareEmote, Schematica
+REMOVED (29):
+  Blatant: AntiDeath, AntiHit, AntiVoidFlag, AutoDodge, BalloonDisabler, FastFly, FlyingBackpackDisabler, InfiniteFly, Killaura, KillauraOLD
+  Inventory: AutoRefill
+  Kits: BedGodmode, InfiniteAbilities, InfiniteKrystal, JadeInstantKill, KrystalDisabler, MelodyExploit, TrixieDisabler, ZephyrDisabler
+  Legit: MinecraftTextures
+  Render: Trajectories
+  Utility: AutoHalloween, AutoWin, CheatDetector, EntityAnalyser, LagbackAura, LegitAutoWin, ReplayMod
+  World: Breaker
+
+GAME 71480482338212
+-------------------
+LOADS (57):
+  Blatant: AntiHit, AntiVoid, AutoChargeProj, BoxAura, Fly, Knockback, LongJump, NoFallDamage, NoSlowdown, ProjectileAimbot, ProjectileAura, ProjectileDodger, Speed
+  Combat: AutoClicker, Reach, SilentAim, Sprint, Velocity
+  Inventory: AutoBuy, ChestSteal, ShopTierBypass
+  Kits: AutoBrute, AutoHacker, AutoLancer, AutoRhino, AutoSmasher, AutoSpecter
+  Legit: ArmorHUD, CapeChanger, FirstPerson, UICleanup
+  Render: BedESP, BedPlates, ItemESP, TNTDetector
+  Utility: AntiBanwave, AntiSuffocate, AutoBalloon, AutoPearl, AutoPearlAggro, AutoQueue, AutoRelease, AutoToxic, AutoVoidDrop, AutoVote, BedAlarm, CheatDetector, GhostDetector, KnockbackDelay, PearlTP, PlayEmote, Scaffold, ShopClicker, StaffDetector
+  World: AntiBedBreak, AutoTool, BedAssist
+REMOVED (10):
+  Blatant: Killaura, LongFly, TPGlide
+  Inventory: AutoBank
+  Kits: Booster
+  Render: NameHider
+  Utility: AutoWin, LobbyExploit
+  World: Breaker, InfiniteBedDefence
+
+GAME 8768229691
+---------------
+LOADS (34):
+  Blatant: AntiDeath, AntiFall, AutoChargeProj, AutoClutch, BoxAura, InvMove, Killaura, NoFall, NoSlowdown, PlayerAttach, ProjectileAimbot, ProjectileAura, SpawnTrap, VoidPush
+  Combat: AutoClicker, Reach, Sprint, Velocity
+  Inventory: AutoBuy, AutoConsume
+  Legit: ComboCounter, Viewmodel
+  Render: ChestESP, DropESP, EggESP
+  Utility: AutoToxic, GameStaller, OpenShop, Scaffold, ShopClicker
+  World: Breaker, ChestSteal, EggProtector, ItemCollector
+REMOVED (3):
+  Blatant: GodMode, InfiniteAura
+  Utility: AutoWin
+
+EVERY GAME (universal)
+----------------------
+LOADS (102):
+  Blatant: AirWalk, AntiVoid, AutoObby, ClickTP, DeathSpawn, FastClimb, Fly, Glide, HighJump, HitBoxes, InfiniteJump, Killaura, LongJump, NoClip, NoFallDamage, NoSlide, Speed, Spider, SpinBot, Step, TargetStrafe, Timer
+  Combat: AimAssist, AutoClicker, Reach, SilentAim, TriggerBot
+  Legit: Atmosphere, Breadcrumbs, Cape, ChinaHat, Clock, Compass, Coords, Disguise, FFlagEditor, FOV, FPS, FPSUnlocker, Keystrokes, LowHealthVignette, MP3Player, Memory, MotionBlur, Ping, ServerInfo, Speedmeter, TimeChanger, TransparentCharacter
+  Overlays: Keybinds, Overlay, Radar, SessionInfo
+  Render: AntiVision, Arrows, BetterLighting, Chams, ESP, Fullbright, GameThemes, GamingChair, Health, HitboxESP, NameTags, NoShake, PlayerOutline, SkeletonESP, Tracers, ViewLines, ZoomUnlocker
+  Utility: AnimationDisabler, AnimationPlayer, AntiFling, AutoRejoin, BetterChat, ChatSpammer, Disabler, ForceShiftLock, Headless, Legless, MemoryFixer, NearbyWarn, NoCameraCollision, Panic, Rejoin, ServerHop, StaffDetector, StateSpoofer, Zoom
+  World: Anti-AFK, AntiKillParts, ForcePlayerCollisions, Freecam, Gravity, MapCleaner, Parkour, PromptAura, PromptEditor, SafeWalk, Spectate, Wallhop, Xray
+REMOVED (0):
+  none
+
